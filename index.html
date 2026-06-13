@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TERMINALEN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D1117; --panel:#10151C; --ink:#E6EDF3; --muted:#8B949E;
+  --faint:#6E7681; --hair:#21262D; --hair2:#30363D;
+  --green:#3FB950; --red:#F85149; --amber:#D29922; --cyan:#58A6FF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.5;
+  padding:18px 16px 70px;max-width:1340px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:10px}
+.brand{font-size:17px;font-weight:700;letter-spacing:0.04em}
+.brand span{color:var(--green)}
+#clock{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#hdate{color:var(--muted);font-size:12px;text-transform:lowercase}
+.mkts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{font-size:10.5px;font-weight:600;letter-spacing:0.06em;
+  border:1px solid var(--hair2);padding:2px 8px;color:var(--faint)}
+.pill.open{border-color:var(--green);color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(305px,1fr));
+  gap:13px;margin-top:15px}
+section{border:1px solid var(--hair2);background:var(--panel);
+  padding:12px 14px 14px;display:flex;flex-direction:column}
+.kick{font-size:10px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--muted);display:flex;
+  align-items:center;gap:7px;margin-bottom:9px}
+.kick .sp{margin-left:auto;font-weight:400;letter-spacing:0;
+  text-transform:none;color:var(--faint)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.dot.ok{background:var(--green)} .dot.err{background:var(--red)}
+.big{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;
+  line-height:1.2}
+.big small{font-size:12px;font-weight:400;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-size:10px;font-weight:500;text-transform:uppercase;
+  letter-spacing:0.06em;color:var(--faint);text-align:left;
+  border-bottom:1px solid var(--hair2);padding:2px 4px 4px}
+td{padding:3.5px 4px;border-bottom:1px solid var(--hair);
+  font-variant-numeric:tabular-nums}
+th.r,td.r{text-align:right}
+.pos{color:var(--green)} .neg{color:var(--red)} .amb{color:var(--amber)}
+.mut{color:var(--muted)} .fnt{color:var(--faint)}
+.note{font-size:11px;color:var(--faint);margin-top:8px;
+  font-family:'IBM Plex Sans',sans-serif}
+.err-note{font-size:11.5px;color:var(--red);margin-top:6px}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.bars{display:flex;align-items:flex-end;gap:1px;height:58px;margin-top:10px}
+.bar{flex:1;background:var(--hair2);min-height:2px;position:relative}
+.bar.past{background:#1C2128}
+.bar.cur{background:var(--green)}
+.bar.morgen{background:#264058}
+.bar:hover{outline:1px solid var(--ink)}
+.barlbl{display:flex;justify-content:space-between;font-size:10px;
+  color:var(--faint);margin-top:3px}
+.frow{display:grid;gap:8px;margin-top:8px}
+.f3{grid-template-columns:repeat(3,1fr)} .f2{grid-template-columns:repeat(2,1fr)}
+.f4{grid-template-columns:repeat(4,1fr)}
+.fld{display:flex;flex-direction:column;gap:3px}
+.fld label{font-size:9.5px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:0.07em;white-space:nowrap}
+input,select{background:#161B22;border:1px solid var(--hair2);
+  color:var(--ink);font:inherit;font-size:12.5px;padding:4px 7px;width:100%;
+  border-radius:0;-webkit-appearance:none;appearance:none}
+input:focus,select:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+  linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 12px,calc(100% - 8px) 12px;
+  background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
+button{background:var(--ink);color:var(--bg);border:0;font:inherit;
+  font-size:12px;font-weight:600;padding:5px 11px;cursor:pointer}
+button:hover{background:var(--muted)}
+button.x{background:none;color:var(--faint);padding:0 4px;font-size:14px}
+button.x:hover{color:var(--red)}
+.res{margin-top:11px;border-top:1px solid var(--hair2);padding-top:9px;
+  display:flex;flex-direction:column;gap:3px;font-size:13px}
+.res .rrow{display:flex;justify-content:space-between;gap:10px}
+.res .v{font-weight:600;font-variant-numeric:tabular-nums}
+footer{margin-top:26px;border-top:1px solid var(--hair2);padding-top:12px;
+  font-size:11px;color:var(--faint);font-family:'IBM Plex Sans',sans-serif}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">OLSTAD<span>//</span>TERMINAL</div>
+  <div id="clock">--:--:--</div>
+  <div id="hdate"></div>
+  <div class="mkts" id="mkts"></div>
+</header>
+
+<main class="grid">
+
+<section id="m-strom">
+  <div class="kick"><span class="dot" id="d-strom"></span>Strøm · spot NO1
+    <span class="sp">eks. nettleie, inkl. mva</span></div>
+  <div class="big" id="strom-naa">–<small> øre/kWh nå</small></div>
+  <div class="bars" id="strom-bars"></div>
+  <div class="barlbl"><span>00</span><span id="strom-span">i dag</span><span>23</span></div>
+  <div class="res" id="strom-res"></div>
+</section>
+
+<section id="m-tbane">
+  <div class="kick"><span class="dot" id="d-tbane"></span>T-banen fra Nydalen
+    <span class="sp" id="tbane-ts"></span></div>
+  <table><thead><tr><th>Linje</th><th>Mot</th><th class="r">Avgang</th></tr></thead>
+  <tbody id="tbane-rows"><tr><td colspan="3" class="fnt">henter…</td></tr></tbody></table>
+  <div class="note">Oppdateres hvert minutt. Sanntid der Ruter har det.</div>
+</section>
+
+<section id="m-vaer">
+  <div class="kick"><span class="dot" id="d-vaer"></span>Vær · Nydalen</div>
+  <div class="big" id="vaer-naa">–</div>
+  <table style="margin-top:9px"><thead><tr><th>Kl</th><th>Vær</th>
+    <th class="r">°C</th><th class="r">mm</th></tr></thead>
+  <tbody id="vaer-rows"></tbody></table>
+</section>
+
+<section id="m-fx">
+  <div class="kick"><span class="dot" id="d-fx"></span>Valuta + krypto
+    <span class="sp" id="fx-date"></span></div>
+  <table><tbody id="fx-rows"><tr><td class="fnt">henter…</td></tr></tbody></table>
+  <div class="note">Valutakurser: ECB-referanse (oppdateres ~16:00 hverdager).</div>
+</section>
+
+<section id="m-ik">
+  <div class="kick"><span class="dot" id="d-ik"></span>Innsidekart-fabrikken
+    <span class="sp" id="ik-fresh"></span></div>
+  <table><tbody id="ik-stats"></tbody></table>
+  <table style="margin-top:8px"><thead><tr><th>Siste kjøp</th><th>Hvem</th>
+    <th class="r">Beløp</th></tr></thead><tbody id="ik-rows"></tbody></table>
+  <div class="note"><a href="https://wilolstad.github.io/innsidekart/" target="_blank" rel="noopener">åpne innsidekart →</a></div>
+</section>
+
+<section id="m-sparing">
+  <div class="kick"><span class="dot ok"></span>Sparing · rentes rente</div>
+  <div class="frow f2">
+    <div class="fld"><label>Startbeløp kr</label><input id="sp-start" data-save type="number" value="50000"></div>
+    <div class="fld"><label>Per måned kr</label><input id="sp-mnd" data-save type="number" value="3000"></div>
+  </div>
+  <div class="frow f3">
+    <div class="fld"><label>Avkastning %/år</label><input id="sp-r" data-save type="number" step="0.1" value="7"></div>
+    <div class="fld"><label>År</label><input id="sp-aar" data-save type="number" value="30"></div>
+    <div class="fld"><label>Inflasjon %</label><input id="sp-inf" data-save type="number" step="0.1" value="2.5"></div>
+  </div>
+  <div class="res" id="sp-res"></div>
+</section>
+
+<section id="m-laan">
+  <div class="kick"><span class="dot ok"></span>Lån · annuitet</div>
+  <div class="frow f3">
+    <div class="fld"><label>Lånebeløp kr</label><input id="ln-bel" data-save type="number" value="3500000"></div>
+    <div class="fld"><label>Nom. rente %</label><input id="ln-r" data-save type="number" step="0.05" value="5.4"></div>
+    <div class="fld"><label>År</label><input id="ln-aar" data-save type="number" value="25"></div>
+  </div>
+  <div class="res" id="ln-res"></div>
+  <div class="note">Terminbeløp ved månedlige terminer. Gebyrer ikke medregnet —
+  effektiv rente blir litt høyere.</div>
+</section>
+
+<section id="m-fag">
+  <div class="kick"><span class="dot ok"></span>Fagverktøy · CAPM / WACC / Gordon</div>
+  <div class="frow f3">
+    <div class="fld"><label>Risikofri %</label><input id="fg-rf" data-save type="number" step="0.1" value="3.8"></div>
+    <div class="fld"><label>Beta</label><input id="fg-b" data-save type="number" step="0.05" value="1.1"></div>
+    <div class="fld"><label>MRP %</label><input id="fg-mrp" data-save type="number" step="0.1" value="5"></div>
+  </div>
+  <div class="frow f4">
+    <div class="fld"><label>E (mrd)</label><input id="fg-e" data-save type="number" step="0.1" value="10"></div>
+    <div class="fld"><label>D (mrd)</label><input id="fg-d" data-save type="number" step="0.1" value="4"></div>
+    <div class="fld"><label>Kd %</label><input id="fg-kd" data-save type="number" step="0.1" value="5.5"></div>
+    <div class="fld"><label>Skatt %</label><input id="fg-t" data-save type="number" step="0.5" value="22"></div>
+  </div>
+  <div class="frow f2">
+    <div class="fld"><label>D1 (utbytte neste år)</label><input id="fg-d1" data-save type="number" step="0.1" value="5"></div>
+    <div class="fld"><label>Vekst g %</label><input id="fg-g" data-save type="number" step="0.1" value="2"></div>
+  </div>
+  <div class="res" id="fg-res"></div>
+</section>
+
+<section id="m-1rm">
+  <div class="kick"><span class="dot ok"></span>1RM-kalkulator</div>
+  <div class="frow f2">
+    <div class="fld"><label>Vekt kg</label><input id="rm-w" data-save type="number" step="2.5" value="100"></div>
+    <div class="fld"><label>Reps</label><input id="rm-r" data-save type="number" value="5"></div>
+  </div>
+  <div class="res" id="rm-res"></div>
+  <table style="margin-top:9px"><thead><tr><th>%</th><th class="r">Kg</th>
+    <th class="r">~Reps</th></tr></thead><tbody id="rm-tab"></tbody></table>
+</section>
+
+<section id="m-tdee">
+  <div class="kick"><span class="dot ok"></span>Kalorier · Mifflin-St Jeor</div>
+  <div class="frow f4">
+    <div class="fld"><label>Kjønn</label><select id="td-k" data-save>
+      <option value="m">Mann</option><option value="f">Kvinne</option></select></div>
+    <div class="fld"><label>Vekt kg</label><input id="td-v" data-save type="number" value="82"></div>
+    <div class="fld"><label>Høyde cm</label><input id="td-h" data-save type="number" value="183"></div>
+    <div class="fld"><label>Alder</label><input id="td-a" data-save type="number" value="20"></div>
+  </div>
+  <div class="frow" style="grid-template-columns:1fr">
+    <div class="fld"><label>Aktivitetsnivå</label><select id="td-af" data-save>
+      <option value="1.2">Stillesittende</option>
+      <option value="1.375">Lett aktiv (1–3 økter/uke)</option>
+      <option value="1.55" selected>Moderat (3–5 økter/uke)</option>
+      <option value="1.725">Hard (6–7 økter/uke)</option>
+      <option value="1.9">Svært hard (2 økter/dag)</option></select></div>
+  </div>
+  <div class="res" id="td-res"></div>
+</section>
+
+<section id="m-tid">
+  <div class="kick"><span class="dot ok"></span>Tid = penger</div>
+  <div class="frow f3">
+    <div class="fld"><label>Månedslønn brutto</label><input id="tp-l" data-save type="number" value="45000"></div>
+    <div class="fld"><label>Marginalskatt %</label><input id="tp-s" data-save type="number" step="0.5" value="34"></div>
+    <div class="fld"><label>Timer/mnd</label><input id="tp-t" data-save type="number" step="0.5" value="162.5"></div>
+  </div>
+  <div class="frow f2">
+    <div class="fld"><label>Tingen koster kr</label><input id="tp-p" data-save type="number" value="15000"></div>
+    <div class="fld"><label>&nbsp;</label><div class="big" id="tp-big" style="font-size:19px">–</div></div>
+  </div>
+  <div class="res" id="tp-res"></div>
+</section>
+
+<section id="m-frister">
+  <div class="kick"><span class="dot ok"></span>Nedtellinger</div>
+  <div class="frow" style="grid-template-columns:1fr 150px 64px">
+    <div class="fld"><label>Hva</label><input id="fr-navn" placeholder="FIN 3618 eksamen"></div>
+    <div class="fld"><label>Dato</label><input id="fr-dato" type="date"></div>
+    <div class="fld"><label>&nbsp;</label><button id="fr-add">Legg til</button></div>
+  </div>
+  <table style="margin-top:10px"><tbody id="fr-rows"></tbody></table>
+  <div class="note">Lagres kun i denne nettleseren (localStorage).</div>
+</section>
+
+</main>
+
+<footer>
+Bygd 13.06.2026 · Data: hvakosterstrommen.no, Frankfurter (ECB), CoinGecko,
+MET Norge, Entur, innsidekart · Ingenting du taster inn forlater nettleseren —
+alt lagres i localStorage på denne maskinen.
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = (n, d=2) => n.toLocaleString("nb-NO",
+  {minimumFractionDigits:d, maximumFractionDigits:d});
+const fmt0 = n => Math.round(n).toLocaleString("nb-NO");
+const esc = s => String(s).replace(/[&<>"]/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dot(id, ok){ const e=$(id); e.classList.remove("ok","err");
+  e.classList.add(ok ? "ok" : "err"); }
+async function getJSON(url, opts){ const r = await fetch(url, opts);
+  if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
+
+/* ---------- klokke + markedsklokke ---------- */
+const EXCH = [
+  {n:"OSLO", tz:"Europe/Oslo",       o:9*60,    c:16*60+25},
+  {n:"NYSE", tz:"America/New_York",  o:9*60+30, c:16*60},
+  {n:"LON",  tz:"Europe/London",     o:8*60,    c:16*60+30},
+  {n:"TYO",  tz:"Asia/Tokyo",        o:9*60,    c:15*60+30},
+];
+function exchParts(tz, now){
+  const p = new Intl.DateTimeFormat("en-GB", {timeZone:tz, hour:"2-digit",
+    minute:"2-digit", weekday:"short", hour12:false}).formatToParts(now);
+  const g = t => p.find(x => x.type===t).value;
+  return {h:+g("hour"), m:+g("minute"), wd:g("weekday")};
+}
+function tick(){
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("nb-NO");
+  $("hdate").textContent = now.toLocaleDateString("nb-NO",
+    {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  $("mkts").innerHTML = EXCH.map(e => {
+    const t = exchParts(e.tz, now), mins = t.h*60 + t.m;
+    const open = !["Sat","Sun"].includes(t.wd) && mins >= e.o && mins < e.c;
+    return `<span class="pill${open ? " open" : ""}">${e.n} ` +
+      `${String(t.h).padStart(2,"0")}:${String(t.m).padStart(2,"0")}</span>`;
+  }).join("");
+}
+setInterval(tick, 1000); tick();
+
+/* ---------- strøm (NO1, inkl. 25 % mva) ---------- */
+const ore = p => p * 1.25 * 100;
+function stromURL(d){
+  return "https://www.hvakosterstrommen.no/api/v1/prices/" + d.getFullYear() +
+    "/" + String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0") + "_NO1.json";
+}
+async function strom(){
+  try{
+    const now = new Date();
+    const idag = await getJSON(stromURL(now));
+    let imorgen = [];
+    try{ imorgen = await getJSON(stromURL(new Date(now.getTime()+864e5))); }
+    catch(e){ /* publiseres ~13:00 */ }
+    const alle = idag.concat(imorgen);
+    const cur = idag.find(p => now >= new Date(p.time_start) &&
+                               now <  new Date(p.time_end));
+    $("strom-naa").innerHTML = (cur ? fmt0(ore(cur.NOK_per_kWh)) : "–") +
+      "<small> øre/kWh nå</small>";
+    const mx = Math.max(...alle.map(p => p.NOK_per_kWh), 0.001);
+    $("strom-bars").innerHTML = alle.map(p => {
+      const t0 = new Date(p.time_start);
+      let cls = "bar";
+      if(p === cur) cls += " cur";
+      else if(t0 < now) cls += " past";
+      else if(t0.getDate() !== now.getDate()) cls += " morgen";
+      return `<div class="${cls}" style="height:${
+        Math.max(p.NOK_per_kWh/mx*100, 3).toFixed(0)}%" title="kl ${
+        String(t0.getHours()).padStart(2,"0")} (${
+        t0.getDate()!==now.getDate() ? "i morgen" : "i dag"}): ${
+        fmt0(ore(p.NOK_per_kWh))} øre"></div>`;
+    }).join("");
+    $("strom-span").textContent = imorgen.length ? "i dag + i morgen" : "i dag";
+    // billigste sammenhengende 3-timersvindu fra nå
+    const frem = alle.filter(p => new Date(p.time_end) > now);
+    let best = null;
+    for(let i = 0; i + 3 <= frem.length; i++){
+      const s = frem[i].NOK_per_kWh + frem[i+1].NOK_per_kWh + frem[i+2].NOK_per_kWh;
+      if(!best || s < best.s) best = {s, t: new Date(frem[i].time_start)};
+    }
+    const mn = idag.reduce((a,b) => a.NOK_per_kWh < b.NOK_per_kWh ? a : b);
+    const mxr = idag.reduce((a,b) => a.NOK_per_kWh > b.NOK_per_kWh ? a : b);
+    $("strom-res").innerHTML =
+      `<div class="rrow"><span class="mut">Billigst i dag</span><span class="v pos">${
+        fmt0(ore(mn.NOK_per_kWh))} øre kl ${String(new Date(mn.time_start).getHours()).padStart(2,"0")}</span></div>` +
+      `<div class="rrow"><span class="mut">Dyrest i dag</span><span class="v neg">${
+        fmt0(ore(mxr.NOK_per_kWh))} øre kl ${String(new Date(mxr.time_start).getHours()).padStart(2,"0")}</span></div>` +
+      (best ? `<div class="rrow"><span class="mut">Beste 3-timersvindu</span><span class="v">fra kl ${
+        String(best.t.getHours()).padStart(2,"0")}${
+        best.t.getDate()!==now.getDate() ? " i morgen" : ""} · snitt ${
+        fmt0(ore(best.s/3))} øre</span></div>` : "");
+    dot("d-strom", true);
+  }catch(e){ dot("d-strom", false);
+    $("strom-res").innerHTML = `<div class="err-note">Klarte ikke hente priser (${esc(e.message)})</div>`; }
+}
+strom();
+
+/* ---------- t-banen fra Nydalen ---------- */
+async function tbane(){
+  try{
+    const q = {query: `{stopPlace(id:"NSR:StopPlace:59605"){estimatedCalls(numberOfDepartures:24){realtime expectedDepartureTime destinationDisplay{frontText} serviceJourney{line{publicCode transportMode}}}}}`};
+    const d = await getJSON("https://api.entur.io/journey-planner/v3/graphql", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","ET-Client-Name":"olstad-terminalen"},
+      body: JSON.stringify(q)});
+    const calls = d.data.stopPlace.estimatedCalls
+      .filter(c => c.serviceJourney.line.transportMode === "metro").slice(0, 6);
+    $("tbane-rows").innerHTML = calls.map(c => {
+      const t = new Date(c.expectedDepartureTime);
+      const min = Math.round((t - Date.now()) / 60000);
+      const når = min <= 0 ? "nå" : min < 60 ? min + " min" :
+        t.toLocaleTimeString("nb-NO", {hour:"2-digit", minute:"2-digit"});
+      return `<tr><td class="v">${esc(c.serviceJourney.line.publicCode)}</td>` +
+        `<td>${esc(c.destinationDisplay.frontText)}${c.realtime ? "" :
+          ' <span class="fnt">(rute)</span>'}</td>` +
+        `<td class="r${min <= 3 ? " amb" : ""}">${når}</td></tr>`;
+    }).join("") || '<tr><td colspan="3" class="fnt">ingen avganger funnet</td></tr>';
+    $("tbane-ts").textContent = new Date().toLocaleTimeString("nb-NO",
+      {hour:"2-digit", minute:"2-digit"});
+    dot("d-tbane", true);
+  }catch(e){ dot("d-tbane", false);
+    $("tbane-rows").innerHTML = `<tr><td colspan="3" class="err-note">Entur svarer ikke (${esc(e.message)})</td></tr>`; }
+}
+tbane(); setInterval(tbane, 60000);
+
+/* ---------- vær (MET, Nydalen) ---------- */
+const SYM = {clearsky:"Klart", fair:"Lettskyet", partlycloudy:"Delvis skyet",
+  cloudy:"Overskyet", lightrain:"Lett regn", rain:"Regn", heavyrain:"Mye regn",
+  lightrainshowers:"Lette byger", rainshowers:"Byger", heavyrainshowers:"Kraftige byger",
+  lightsnow:"Lett snø", snow:"Snø", heavysnow:"Mye snø", sleet:"Sludd",
+  fog:"Tåke", lightrainandthunder:"Regn og torden", rainandthunder:"Regn og torden",
+  rainshowersandthunder:"Byger og torden"};
+const symNo = c => { if(!c) return "–";
+  const base = c.replace(/_(day|night|polartwilight)$/, "");
+  return SYM[base] || base.replace(/_/g, " "); };
+async function vaer(){
+  try{
+    const d = await getJSON("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.9494&lon=10.7679");
+    const ts = d.properties.timeseries;
+    const nå = ts[0], i = nå.data.instant.details;
+    const sym = nå.data.next_1_hours ? nå.data.next_1_hours.summary.symbol_code : null;
+    $("vaer-naa").innerHTML = `${fmt(i.air_temperature, 1)}°<small> ${
+      symNo(sym)} · vind ${fmt(i.wind_speed, 0)} m/s</small>`;
+    $("vaer-rows").innerHTML = ts.slice(1, 8).map(t => {
+      const h = new Date(t.time);
+      const n1 = t.data.next_1_hours;
+      return `<tr><td>${String(h.getHours()).padStart(2,"0")}</td>` +
+        `<td>${symNo(n1 ? n1.summary.symbol_code : null)}</td>` +
+        `<td class="r">${fmt(t.data.instant.details.air_temperature, 0)}°</td>` +
+        `<td class="r${n1 && n1.details.precipitation_amount > 0 ? "" : " fnt"}">${
+          n1 ? fmt(n1.details.precipitation_amount, 1) : "–"}</td></tr>`;
+    }).join("");
+    dot("d-vaer", true);
+  }catch(e){ dot("d-vaer", false);
+    $("vaer-naa").innerHTML = `<span class="err-note">MET svarer ikke (${esc(e.message)})</span>`; }
+}
+vaer();
+
+/* ---------- valuta + krypto ---------- */
+async function fx(){
+  try{
+    const f = await getJSON("https://api.frankfurter.dev/v1/latest?base=USD&symbols=NOK,EUR");
+    const usdnok = f.rates.NOK, eurnok = f.rates.NOK / f.rates.EUR;
+    let rows =
+      `<tr><td>USD/NOK</td><td class="r v">${fmt(usdnok, 3)}</td></tr>` +
+      `<tr><td>EUR/NOK</td><td class="r v">${fmt(eurnok, 3)}</td></tr>`;
+    $("fx-date").textContent = f.date;
+    try{
+      const c = await getJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=nok,usd");
+      rows += `<tr><td>BTC</td><td class="r v">${fmt0(c.bitcoin.nok)} kr · $${fmt0(c.bitcoin.usd)}</td></tr>` +
+              `<tr><td>ETH</td><td class="r v">${fmt0(c.ethereum.nok)} kr · $${fmt0(c.ethereum.usd)}</td></tr>`;
+    }catch(e){ rows += `<tr><td colspan="2" class="fnt">krypto: CoinGecko rate-limit, prøv refresh</td></tr>`; }
+    $("fx-rows").innerHTML = rows;
+    dot("d-fx", true);
+  }catch(e){ dot("d-fx", false);
+    $("fx-rows").innerHTML = `<tr><td class="err-note">Klarte ikke hente kurser (${esc(e.message)})</td></tr>`; }
+}
+fx();
+
+/* ---------- innsidekart-puls ---------- */
+async function ik(){
+  try{
+    const d = await getJSON("https://wilolstad.github.io/innsidekart/data.json");
+    const gen = new Date(d.generated);
+    const timer = (Date.now() - gen) / 36e5;
+    $("ik-fresh").textContent = "oppdatert for " + (timer < 1.5 ?
+      Math.round(timer * 60) + " min" : Math.round(timer) + " t") + " siden";
+    const msgs = d.messages.filter(m => m.type !== "PROGRAM");
+    const kjøp = msgs.filter(m => m.type === "KJØP");
+    const salg = msgs.filter(m => m.type === "SALG");
+    const cl = Object.values(d.companies).filter(c => c.cluster).length;
+    $("ik-stats").innerHTML =
+      `<tr><td class="mut">Handler i basen</td><td class="r v">${fmt0(d.base_total)}</td></tr>` +
+      `<tr><td class="mut">Kjøp / salg siste 14 d</td><td class="r v"><span class="pos">${
+        kjøp.length}</span> / <span class="neg">${salg.length}</span></td></tr>` +
+      `<tr><td class="mut">Cluster-selskaper nå</td><td class="r v">${cl}</td></tr>` +
+      (timer > 48 ? `<tr><td colspan="2" class="err-note">Over to døgn gammelt — nattlig kjøring har trolig feilet!</td></tr>` : "");
+    $("ik-rows").innerHTML = kjøp.slice(0, 3).map(m =>
+      `<tr><td class="v">${esc(m.ticker || "–")}</td>` +
+      `<td>${esc(m.name || m.role || "–")}</td>` +
+      `<td class="r">${m.amount ? fmt0(m.amount) + " kr" : "–"}</td></tr>`
+    ).join("") || '<tr><td colspan="3" class="fnt">ingen kjøp siste 14 dager</td></tr>';
+    dot("d-ik", true);
+  }catch(e){ dot("d-ik", false);
+    $("ik-stats").innerHTML = `<tr><td class="err-note">Får ikke hentet data.json (${esc(e.message)})</td></tr>`; }
+}
+ik();
+
+/* ---------- localStorage-persist for inputs ---------- */
+document.querySelectorAll("[data-save]").forEach(el => {
+  const k = "term:" + el.id;
+  const v = localStorage.getItem(k);
+  if(v !== null) el.value = v;
+  el.addEventListener("input", () => localStorage.setItem(k, el.value));
+});
+const num = id => parseFloat($(id).value) || 0;
+
+/* ---------- sparing ---------- */
+function calcSparing(){
+  const s0 = num("sp-start"), m = num("sp-mnd"), r = num("sp-r") / 100,
+        y = num("sp-aar"), inf = num("sp-inf") / 100;
+  const rm = r / 12, n = y * 12;
+  const fv = rm === 0 ? s0 + m * n :
+    s0 * Math.pow(1 + rm, n) + m * (Math.pow(1 + rm, n) - 1) / rm;
+  const inn = s0 + m * n;
+  const real = fv / Math.pow(1 + inf, y);
+  $("sp-res").innerHTML =
+    `<div class="rrow"><span class="mut">Sluttsum nominelt</span><span class="v">${fmt0(fv)} kr</span></div>` +
+    `<div class="rrow"><span class="mut">— i dagens kroneverdi</span><span class="v">${fmt0(real)} kr</span></div>` +
+    `<div class="rrow"><span class="mut">Innskutt</span><span class="v">${fmt0(inn)} kr</span></div>` +
+    `<div class="rrow"><span class="mut">Avkastning</span><span class="v pos">+${fmt0(fv - inn)} kr</span></div>`;
+}
+
+/* ---------- lån ---------- */
+function calcLaan(){
+  const L = num("ln-bel"), p = num("ln-r") / 100, y = num("ln-aar");
+  const rm = p / 12, n = y * 12;
+  if(L <= 0 || n <= 0){ $("ln-res").innerHTML = ""; return; }
+  const term = rm === 0 ? L / n : L * rm / (1 - Math.pow(1 + rm, -n));
+  $("ln-res").innerHTML =
+    `<div class="rrow"><span class="mut">Terminbeløp/mnd</span><span class="v">${fmt0(term)} kr</span></div>` +
+    `<div class="rrow"><span class="mut">Totalt betalt</span><span class="v">${fmt0(term * n)} kr</span></div>` +
+    `<div class="rrow"><span class="mut">Herav renter</span><span class="v neg">${fmt0(term * n - L)} kr</span></div>`;
+}
+
+/* ---------- fagverktøy ---------- */
+function calcFag(){
+  const rf = num("fg-rf"), b = num("fg-b"), mrp = num("fg-mrp");
+  const ke = rf + b * mrp;
+  const E = num("fg-e"), D = num("fg-d"), kd = num("fg-kd"), t = num("fg-t") / 100;
+  const V = E + D;
+  const wacc = V > 0 ? E / V * ke + D / V * kd * (1 - t) : 0;
+  const d1 = num("fg-d1"), g = num("fg-g");
+  const gordon = ke > g ? d1 / ((ke - g) / 100) : null;
+  $("fg-res").innerHTML =
+    `<div class="rrow"><span class="mut">Ke (CAPM)</span><span class="v">${fmt(ke, 2)} %</span></div>` +
+    `<div class="rrow"><span class="mut">WACC</span><span class="v">${fmt(wacc, 2)} %</span></div>` +
+    `<div class="rrow"><span class="mut">Gordon-pris (D1/(Ke−g))</span><span class="v">${
+      gordon === null ? '<span class="neg">Ke må være &gt; g</span>' : fmt(gordon, 1) + " kr"}</span></div>`;
+}
+
+/* ---------- 1RM ---------- */
+function calc1RM(){
+  const w = num("rm-w"), r = num("rm-r");
+  if(w <= 0 || r <= 0){ $("rm-res").innerHTML = ""; $("rm-tab").innerHTML = ""; return; }
+  const epley = r === 1 ? w : w * (1 + r / 30);
+  const brzycki = r === 1 ? w : (r < 37 ? w * 36 / (37 - r) : NaN);
+  const snitt = isNaN(brzycki) ? epley : (epley + brzycki) / 2;
+  $("rm-res").innerHTML =
+    `<div class="rrow"><span class="mut">Epley</span><span class="v">${fmt(epley, 1)} kg</span></div>` +
+    `<div class="rrow"><span class="mut">Brzycki</span><span class="v">${
+      isNaN(brzycki) ? "–" : fmt(brzycki, 1) + " kg"}</span></div>` +
+    `<div class="rrow"><span class="mut">Estimert 1RM</span><span class="v pos">${fmt(snitt, 1)} kg</span></div>`;
+  const reps = {95:2, 90:4, 85:6, 80:8, 75:10, 70:12};
+  $("rm-tab").innerHTML = Object.entries(reps).reverse().map(([pct, rp]) =>
+    `<tr><td>${pct} %</td><td class="r v">${fmt(snitt * pct / 100, 1)}</td>` +
+    `<td class="r mut">${rp}</td></tr>`).join("");
+}
+
+/* ---------- TDEE ---------- */
+function calcTDEE(){
+  const v = num("td-v"), h = num("td-h"), a = num("td-a"),
+        af = parseFloat($("td-af").value), k = $("td-k").value;
+  if(v <= 0 || h <= 0){ $("td-res").innerHTML = ""; return; }
+  const bmr = 10 * v + 6.25 * h - 5 * a + (k === "m" ? 5 : -161);
+  const tdee = bmr * af;
+  $("td-res").innerHTML =
+    `<div class="rrow"><span class="mut">BMR (hvile)</span><span class="v">${fmt0(bmr)} kcal</span></div>` +
+    `<div class="rrow"><span class="mut">Vedlikehold (TDEE)</span><span class="v">${fmt0(tdee)} kcal</span></div>` +
+    `<div class="rrow"><span class="mut">Kutt (−400)</span><span class="v neg">${fmt0(tdee - 400)} kcal</span></div>` +
+    `<div class="rrow"><span class="mut">Bulk (+300)</span><span class="v pos">${fmt0(tdee + 300)} kcal</span></div>` +
+    `<div class="rrow"><span class="mut">Protein (1,6–2,2 g/kg)</span><span class="v">${
+      fmt0(v * 1.6)}–${fmt0(v * 2.2)} g/dag</span></div>`;
+}
+
+/* ---------- tid = penger ---------- */
+function calcTid(){
+  const l = num("tp-l"), s = num("tp-s") / 100, t = num("tp-t"), p = num("tp-p");
+  if(l <= 0 || t <= 0){ $("tp-res").innerHTML = ""; $("tp-big").textContent = "–"; return; }
+  const netto = l * (1 - s) / t;
+  if(p > 0){
+    const timer = p / netto;
+    const hh = Math.floor(timer), mm = Math.round((timer - hh) * 60);
+    $("tp-big").textContent = hh + " t " + mm + " min";
+  } else $("tp-big").textContent = "–";
+  $("tp-res").innerHTML =
+    `<div class="rrow"><span class="mut">Netto timelønn</span><span class="v">${fmt0(netto)} kr/t</span></div>` +
+    `<div class="rrow"><span class="mut">Netto per dag (7,5 t)</span><span class="v">${fmt0(netto * 7.5)} kr</span></div>`;
+}
+
+/* koble kalkulatorene til input-hendelser */
+[["m-sparing", calcSparing], ["m-laan", calcLaan], ["m-fag", calcFag],
+ ["m-1rm", calc1RM], ["m-tdee", calcTDEE], ["m-tid", calcTid]]
+.forEach(([id, fn]) => { $(id).addEventListener("input", fn); fn(); });
+
+/* ---------- nedtellinger ---------- */
+function lesFrister(){
+  try{ return JSON.parse(localStorage.getItem("term:frister")) || []; }
+  catch(e){ return []; }
+}
+function visFrister(){
+  const fr = lesFrister().sort((a, b) => a.dato.localeCompare(b.dato));
+  $("fr-rows").innerHTML = fr.map((f, i) => {
+    const dager = Math.ceil((new Date(f.dato + "T23:59:59") - Date.now()) / 864e5);
+    const cls = dager < 0 ? "fnt" : dager <= 7 ? "neg" : dager <= 21 ? "amb" : "pos";
+    const txt = dager < 0 ? "passert" : dager === 0 ? "I DAG" : "om " + dager + " d";
+    return `<tr><td>${esc(f.navn)}</td>` +
+      `<td class="mut">${new Date(f.dato).toLocaleDateString("nb-NO",
+        {day:"numeric", month:"short"})}</td>` +
+      `<td class="r v ${cls}">${txt}</td>` +
+      `<td class="r"><button class="x" data-i="${i}" title="slett">×</button></td></tr>`;
+  }).join("") || '<tr><td class="fnt">ingen frister — legg til over</td></tr>';
+}
+$("fr-add").addEventListener("click", () => {
+  const navn = $("fr-navn").value.trim(), dato = $("fr-dato").value;
+  if(!navn || !dato) return;
+  const fr = lesFrister(); fr.push({navn, dato});
+  localStorage.setItem("term:frister", JSON.stringify(fr));
+  $("fr-navn").value = ""; visFrister();
+});
+$("fr-rows").addEventListener("click", e => {
+  const b = e.target.closest("button.x"); if(!b) return;
+  const fr = lesFrister().sort((a, c) => a.dato.localeCompare(c.dato));
+  fr.splice(+b.dataset.i, 1);
+  localStorage.setItem("term:frister", JSON.stringify(fr));
+  visFrister();
+});
+visFrister();
+</script>
+</body>
+</html>
